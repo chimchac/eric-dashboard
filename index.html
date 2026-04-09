@@ -10,7 +10,28 @@
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
-body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:transparent;color:var(--color-text-primary);padding:16px}
+:root{
+  --color-text-primary:#1f2328;
+  --color-text-secondary:#656d76;
+  --color-background-primary:#ffffff;
+  --color-background-secondary:#f6f8fa;
+  --color-border-secondary:#d0d7de;
+  --color-border-tertiary:#d0d7de;
+  --border-radius-md:6px;
+  --border-radius-lg:8px;
+}
+@media(prefers-color-scheme:dark){
+  :root{
+    --color-text-primary:#e6edf3;
+    --color-text-secondary:#8b949e;
+    --color-background-primary:#0d1117;
+    --color-background-secondary:#161b22;
+    --color-border-secondary:#30363d;
+    --color-border-tertiary:#21262d;
+  }
+  body{background:#0d1117}
+}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:var(--color-text-primary);padding:16px}
 h1{font-size:16px;font-weight:500;margin-bottom:10px}
 .mrow{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:14px}
 .mbtn{padding:4px 10px;border:0.5px solid var(--color-border-secondary);background:var(--color-background-primary);color:var(--color-text-secondary);border-radius:20px;cursor:pointer;font-size:11px;white-space:nowrap}
@@ -35,43 +56,31 @@ h1{font-size:16px;font-weight:500;margin-bottom:10px}
 .blabel.g{color:#3fb950}.blabel.r{color:#f85149}
 @media(max-width:580px){.grid2{grid-template-columns:1fr}}
 
-/* 브라우저 직접 열기용 기본 색상 변수 */
-:root {
-  --color-text-primary: #1f2328;
-  --color-text-secondary: #656d76;
-  --color-background-primary: #ffffff;
-  --color-background-secondary: #f6f8fa;
-  --color-border-secondary: #d0d7de;
-  --color-border-tertiary: #d0d7de;
-  --border-radius-md: 6px;
-  --border-radius-lg: 8px;
+/* 멤버십 태그 리스트 */
+.mlist{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px;padding-top:14px;border-top:0.5px solid var(--color-border-tertiary)}
+.mlist-hint{width:100%;font-size:11px;color:var(--color-text-secondary);margin-bottom:2px}
+.mtag{
+  display:inline-flex;align-items:center;gap:5px;
+  padding:4px 11px;border-radius:20px;cursor:pointer;font-size:11px;font-weight:500;
+  border:1.5px solid var(--color-border-secondary);
+  background:var(--color-background-secondary);
+  color:var(--color-text-secondary);
+  transition:opacity .15s, background .15s, color .15s;
 }
-@media(prefers-color-scheme:dark){
-  :root {
-    --color-text-primary: #e6edf3;
-    --color-text-secondary: #8b949e;
-    --color-background-primary: #0d1117;
-    --color-background-secondary: #161b22;
-    --color-border-secondary: #30363d;
-    --color-border-tertiary: #21262d;
-    --border-radius-md: 6px;
-    --border-radius-lg: 8px;
-  }
-  body { background: #0d1117; }
-}
+.mtag .dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.mtag.active{color:#fff !important;border-color:transparent}
+.mtag.dim{opacity:.28}
 </style>
 
 <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
   <h1 style="margin:0">에릭 멤버십 유료 회원수 추이</h1>
-  <button onclick="toggleUpload()" id="uploadBtn" style="font-size:12px;font-weight:500;padding:7px 16px;border:none;border-radius:var(--border-radius-md);background:#1f6feb;color:#fff;cursor:pointer;letter-spacing:0.2px">+ 데이터 업데이트</button>
+  <button onclick="toggleUpload()" style="font-size:12px;font-weight:500;padding:7px 16px;border:none;border-radius:var(--border-radius-md);background:#1f6feb;color:#fff;cursor:pointer">+ 데이터 업데이트</button>
 </div>
 
 <div id="uploadBox" style="display:none;background:var(--color-background-secondary);border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-lg);padding:14px;margin-bottom:14px">
   <div style="font-size:12px;font-weight:500;margin-bottom:6px">CSV 데이터 붙여넣기</div>
-  <div style="font-size:11px;color:var(--color-text-secondary);margin-bottom:10px">
-    첫 행은 헤더(CC명,소속,25년 1월,…)여야 하며, 소속이 <strong>에릭</strong>인 행만 자동 필터링됩니다.
-  </div>
-  <textarea id="csvInput" rows="8" style="width:100%;font-size:11px;font-family:monospace;padding:8px;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);background:var(--color-background-primary);color:var(--color-text-primary);resize:vertical" placeholder="CC명,소속,25년 1월,25년 2월,...&#10;라오어,에릭,0,0,..."></textarea>
+  <div style="font-size:11px;color:var(--color-text-secondary);margin-bottom:10px">첫 행은 헤더(CC명,소속,25년 1월,…)여야 하며, 소속이 <strong>에릭</strong>인 행만 자동 필터링됩니다.</div>
+  <textarea id="csvInput" rows="8" style="width:100%;font-size:11px;font-family:monospace;padding:8px;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);background:var(--color-background-primary);color:var(--color-text-primary);resize:vertical" placeholder="CC명,소속,25년 1월,25년 2월,..."></textarea>
   <div style="display:flex;gap:8px;margin-top:10px;align-items:center">
     <button class="mtab on" onclick="applyCSV()" style="font-size:11px;padding:5px 14px">적용하기</button>
     <button class="mtab" onclick="toggleUpload()" style="font-size:11px;padding:5px 14px">취소</button>
@@ -93,23 +102,30 @@ h1{font-size:16px;font-weight:500;margin-bottom:10px}
 <div class="panel" id="mp0">
   <div class="pt">전체 유료 회원수 변화 추이</div>
   <div class="pd">에릭 소속 전체 멤버십 합산 · 월별 총 유료 회원수</div>
-  <div style="position:relative;height:430px"><canvas id="cTotal" role="img" aria-label="전체 유료 회원수 월별 합산 추이"></canvas></div>
+  <div style="position:relative;height:430px"><canvas id="cTotal"></canvas></div>
 </div>
+
 <div class="panel hide" id="mp1">
   <div class="pt">상위 멤버십 TOP 10</div>
-  <div class="pd">26년 3월 기준 1~10위 · 라인 위에 마우스를 올리면 해당 멤버십이 강조됩니다</div>
-  <div style="position:relative;height:430px"><canvas id="c0" role="img" aria-label="상위 10개 멤버십 추이"></canvas></div>
+  <div class="pd">26년 3월 기준 1~10위</div>
+  <div style="position:relative;height:380px"><canvas id="c0"></canvas></div>
+  <div class="mlist" id="ml0"></div>
 </div>
+
 <div class="panel hide" id="mp2">
   <div class="pt">중위 멤버십 11~20위</div>
-  <div class="pd">26년 3월 기준 11~20위 · 라인 위에 마우스를 올리면 해당 멤버십이 강조됩니다</div>
-  <div style="position:relative;height:430px"><canvas id="c1" role="img" aria-label="중위 10개 멤버십 추이"></canvas></div>
+  <div class="pd">26년 3월 기준 11~20위</div>
+  <div style="position:relative;height:380px"><canvas id="c1"></canvas></div>
+  <div class="mlist" id="ml1"></div>
 </div>
+
 <div class="panel hide" id="mp3">
   <div class="pt">하위 멤버십 21~40위</div>
-  <div class="pd">26년 3월 기준 21위 이하 전체 · 라인 위에 마우스를 올리면 해당 멤버십이 강조됩니다</div>
-  <div style="position:relative;height:490px"><canvas id="c2" role="img" aria-label="하위 20개 멤버십 추이"></canvas></div>
+  <div class="pd">26년 3월 기준 21위 이하 전체</div>
+  <div style="position:relative;height:380px"><canvas id="c2"></canvas></div>
+  <div class="mlist" id="ml2"></div>
 </div>
+
 <div class="panel hide" id="mp4">
   <div class="pt">증감 분석</div>
   <div class="pd">기간 기준 순증가 / 순하락 TOP 10</div>
@@ -121,8 +137,8 @@ h1{font-size:16px;font-weight:500;margin-bottom:10px}
   </div>
   <div id="pLabel" style="font-size:11px;color:var(--color-text-secondary);margin-bottom:12px"></div>
   <div class="grid2">
-    <div><div class="blabel g">순증가 TOP 10</div><div style="position:relative;height:370px"><canvas id="cG" role="img" aria-label="순증가 TOP10"></canvas></div></div>
-    <div><div class="blabel r">순하락 TOP 10</div><div style="position:relative;height:370px"><canvas id="cR" role="img" aria-label="순하락 TOP10"></canvas></div></div>
+    <div><div class="blabel g">순증가 TOP 10</div><div style="position:relative;height:370px"><canvas id="cG"></canvas></div></div>
+    <div><div class="blabel r">순하락 TOP 10</div><div style="position:relative;height:370px"><canvas id="cR"></canvas></div></div>
   </div>
 </div>
 
@@ -173,7 +189,7 @@ const DATA=[
   {n:'육아메이트 미오',d:[20,20,20,20,0,0,0,0,0,0,0,0,0,0,0]},
 ];
 
-const isDark=matchMedia('(prefers-color-scheme: dark)').matches;
+const isDark=matchMedia('(prefers-color-scheme:dark)').matches;
 const gridC=isDark?'rgba(255,255,255,.07)':'rgba(0,0,0,.06)';
 const tickC=isDark?'#8b949e':'#888';
 const ttBg=isDark?'#1c2128':'#fff';
@@ -181,6 +197,7 @@ const ttBd=isDark?'#30363d':'#ddd';
 const ttTi=isDark?'#e6edf3':'#111';
 const ttBo=isDark?'#8b949e':'#555';
 
+// ── 월 선택 버튼 ──
 const mrow=document.getElementById('mrow');
 LBL.forEach((m,i)=>{
   const b=document.createElement('button');
@@ -209,36 +226,18 @@ function updateStats(mi){
 }
 updateStats(14);
 
+// ── 전체 합산 추이 ──
 const totalByMonth=LBL.map((_,i)=>DATA.reduce((a,m)=>a+m.d[i],0));
 new Chart(document.getElementById('cTotal'),{
   type:'line',
-  data:{
-    labels:LBL,
-    datasets:[{
-      label:'총 유료 회원수',
-      data:totalByMonth,
-      borderColor:'#58a6ff',
-      backgroundColor:'rgba(88,166,255,0.08)',
-      fill:true,tension:.35,pointRadius:4,pointHoverRadius:6,borderWidth:2.5,
-    }]
-  },
+  data:{labels:LBL,datasets:[{label:'총 유료 회원수',data:totalByMonth,borderColor:'#58a6ff',backgroundColor:'rgba(88,166,255,0.08)',fill:true,tension:.35,pointRadius:4,pointHoverRadius:6,borderWidth:2.5}]},
   options:{
     responsive:true,maintainAspectRatio:false,
     interaction:{mode:'index',intersect:false},
     plugins:{
       legend:{display:false},
-      tooltip:{
-        backgroundColor:ttBg,borderColor:ttBd,borderWidth:1,titleColor:ttTi,bodyColor:ttBo,
-        callbacks:{
-          label:ctx=>{
-            const v=ctx.parsed.y;
-            const pi=ctx.dataIndex;
-            const diff=pi>0?v-totalByMonth[pi-1]:null;
-            const ds=diff!==null?(diff>=0?' (+':' (')+diff.toLocaleString()+'명)':'';
-            return ` 총 ${v.toLocaleString()}명${ds}`;
-          }
-        }
-      }
+      tooltip:{backgroundColor:ttBg,borderColor:ttBd,borderWidth:1,titleColor:ttTi,bodyColor:ttBo,
+        callbacks:{label:ctx=>{const v=ctx.parsed.y,pi=ctx.dataIndex,diff=pi>0?v-totalByMonth[pi-1]:null,ds=diff!==null?(diff>=0?' (+':' (')+diff.toLocaleString()+'명)':'';return ` 총 ${v.toLocaleString()}명${ds}`;}}}
     },
     scales:{
       x:{ticks:{color:tickC,font:{size:10}},grid:{color:gridC}},
@@ -247,79 +246,124 @@ new Chart(document.getElementById('cTotal'),{
   }
 });
 
-function mkLine(id,arr,leg){
-  let chart;
-  chart=new Chart(document.getElementById(id),{
-    type:'line',
-    data:{labels:LBL,datasets:arr.map((m,i)=>({
-      label:m.n,data:m.d,
-      borderColor:CLR[i%CLR.length],backgroundColor:'transparent',
-      tension:.3,pointRadius:2.5,pointHoverRadius:4,borderWidth:2,
-    }))},
-    options:{
-      responsive:true,maintainAspectRatio:false,
-      interaction:{mode:'nearest',intersect:false},
-      onHover:(_,els)=>{
-        const di=els.length?els[0].datasetIndex:-1;
-        if(chart._hdi===di)return;
-        chart._hdi=di;
-        chart.data.datasets.forEach((d2,i)=>{
-          if(di<0){d2.borderWidth=2;d2.pointRadius=2.5;d2.borderColor=CLR[i%CLR.length];}
-          else if(i===di){d2.borderWidth=3;d2.pointRadius=4;d2.borderColor=CLR[i%CLR.length];}
-          else{d2.borderWidth=1;d2.pointRadius=1;d2.borderColor=CLR[i%CLR.length]+'28';}
-        });
-        chart.update('none');
-      },
-      plugins:{
-        legend:{position:leg,labels:{color:tickC,font:{size:leg==='bottom'?10:11},boxWidth:11,padding:leg==='bottom'?5:7}},
-        tooltip:{
-          backgroundColor:ttBg,borderColor:ttBd,borderWidth:1,titleColor:ttTi,bodyColor:ttBo,
-          callbacks:{label:ctx=>` ${ctx.dataset.label}: ${ctx.parsed.y.toLocaleString()}명`}
+// ── 클릭 선택형 라인 차트 ──
+function mkLineSelectable(canvasId, listId, arr) {
+  let selectedIdx = -1;
+
+  const chart = new Chart(document.getElementById(canvasId), {
+    type: 'line',
+    data: {
+      labels: LBL,
+      datasets: arr.map((m, i) => ({
+        label: m.n,
+        data: m.d,
+        borderColor: CLR[i % CLR.length],
+        backgroundColor: 'transparent',
+        tension: .3,
+        pointRadius: 2.5,
+        pointHoverRadius: 5,
+        borderWidth: 2,
+      }))
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      interaction: { mode: 'index', intersect: false },
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          backgroundColor: ttBg, borderColor: ttBd, borderWidth: 1, titleColor: ttTi, bodyColor: ttBo,
+          filter: item => selectedIdx < 0 || item.datasetIndex === selectedIdx,
+          callbacks: { label: ctx => ` ${ctx.dataset.label}: ${ctx.parsed.y.toLocaleString()}명` }
         }
       },
-      scales:{
-        x:{ticks:{color:tickC,font:{size:10}},grid:{color:gridC}},
-        y:{beginAtZero:true,ticks:{color:tickC,font:{size:10},callback:v=>v>=1000?(v/1000).toFixed(1)+'K':v},grid:{color:gridC}}
+      scales: {
+        x: { ticks: { color: tickC, font: { size: 10 } }, grid: { color: gridC } },
+        y: { beginAtZero: true, ticks: { color: tickC, font: { size: 10 }, callback: v => v >= 1000 ? (v/1000).toFixed(1)+'K' : v }, grid: { color: gridC } }
       }
     }
   });
-}
-mkLine('c0',DATA.slice(0,10),'right');
-mkLine('c1',DATA.slice(10,20),'right');
-mkLine('c2',DATA.slice(20,40),'bottom');
 
+  // 태그 리스트
+  const listEl = document.getElementById(listId);
+  listEl.innerHTML = '<div class="mlist-hint">멤버십을 클릭하면 해당 그래프만 강조 · 다시 클릭하면 전체 보기</div>';
+
+  // 전체보기 버튼
+  const allTag = document.createElement('button');
+  allTag.className = 'mtag active';
+  allTag.style.background = '#1f6feb';
+  allTag.style.borderColor = '#1f6feb';
+  allTag.innerHTML = '전체보기';
+  allTag.onclick = () => { selectedIdx = -1; applyStyles(); };
+  listEl.appendChild(allTag);
+
+  const tags = arr.map((m, i) => {
+    const tag = document.createElement('button');
+    tag.className = 'mtag';
+    tag.innerHTML = `<span class="dot" style="background:${CLR[i%CLR.length]}"></span>${m.n}`;
+    tag.onclick = () => select(i);
+    listEl.appendChild(tag);
+    return tag;
+  });
+
+  function applyStyles() {
+    // 전체보기 버튼 상태
+    if (selectedIdx < 0) {
+      allTag.classList.add('active'); allTag.style.background='#1f6feb'; allTag.style.borderColor='#1f6feb';
+    } else {
+      allTag.classList.remove('active'); allTag.style.background=''; allTag.style.borderColor='';
+    }
+    chart.data.datasets.forEach((ds, i) => {
+      const color = CLR[i % CLR.length];
+      if (selectedIdx < 0) {
+        ds.borderWidth = 2; ds.pointRadius = 2.5;
+        ds.borderColor = color; ds.backgroundColor = 'transparent';
+        tags[i].classList.remove('active','dim');
+        tags[i].style.background = ''; tags[i].style.borderColor = '';
+      } else if (i === selectedIdx) {
+        ds.borderWidth = 3.5; ds.pointRadius = 4;
+        ds.borderColor = color; ds.backgroundColor = color + '18';
+        tags[i].classList.add('active'); tags[i].classList.remove('dim');
+        tags[i].style.background = color; tags[i].style.borderColor = color;
+      } else {
+        ds.borderWidth = 1; ds.pointRadius = 0;
+        ds.borderColor = color + '20'; ds.backgroundColor = 'transparent';
+        tags[i].classList.add('dim'); tags[i].classList.remove('active');
+        tags[i].style.background = ''; tags[i].style.borderColor = '';
+      }
+    });
+    chart.update('none');
+  }
+
+  function select(i) {
+    selectedIdx = (selectedIdx === i) ? -1 : i;
+    applyStyles();
+  }
+
+  applyStyles();
+}
+
+mkLineSelectable('c0','ml0',DATA.slice(0,10));
+mkLineSelectable('c1','ml1',DATA.slice(10,20));
+mkLineSelectable('c2','ml2',DATA.slice(20,40));
+
+// ── 증감 분석 ──
 const PERIODS=[
   {label:'26.02 → 26.03',from:13,to:14},
   {label:'25.12 → 26.03',from:11,to:14},
   {label:'25.09 → 26.03',from:8,to:14},
   {label:'25.03 → 26.03',from:2,to:14},
 ];
-
 function mkBar(id,items,color){
   const ex=Chart.getChart(id);if(ex)ex.destroy();
   new Chart(document.getElementById(id),{
     type:'bar',
-    data:{
-      labels:items.map(x=>x.n),
-      datasets:[{data:items.map(x=>Math.abs(x.ch)),backgroundColor:color+'bb',borderColor:color,borderWidth:1,borderRadius:3}]
-    },
-    options:{
-      indexAxis:'y',responsive:true,maintainAspectRatio:false,
-      plugins:{
-        legend:{display:false},
-        tooltip:{
-          backgroundColor:ttBg,borderColor:ttBd,borderWidth:1,titleColor:ttTi,bodyColor:ttBo,
-          callbacks:{label:ctx=>{const v=items[ctx.dataIndex].ch;return ` ${v>=0?'+':''}${v.toLocaleString()}명`;}}
-        }
-      },
-      scales:{
-        x:{ticks:{color:tickC,font:{size:10}},grid:{color:gridC},title:{display:true,text:'회원수 변화 (명)',color:tickC,font:{size:10}}},
-        y:{ticks:{color:tickC,font:{size:10}},grid:{color:gridC}}
-      }
-    }
+    data:{labels:items.map(x=>x.n),datasets:[{data:items.map(x=>Math.abs(x.ch)),backgroundColor:color+'bb',borderColor:color,borderWidth:1,borderRadius:3}]},
+    options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false},tooltip:{backgroundColor:ttBg,borderColor:ttBd,borderWidth:1,titleColor:ttTi,bodyColor:ttBo,callbacks:{label:ctx=>{const v=items[ctx.dataIndex].ch;return ` ${v>=0?'+':''}${v.toLocaleString()}명`;}}}},
+      scales:{x:{ticks:{color:tickC,font:{size:10}},grid:{color:gridC},title:{display:true,text:'회원수 변화 (명)',color:tickC,font:{size:10}}},y:{ticks:{color:tickC,font:{size:10}},grid:{color:gridC}}}}
   });
 }
-
 function goSub(i){
   document.querySelectorAll('#subtabs .stab').forEach((t,j)=>t.classList.toggle('on',i===j));
   const p=PERIODS[i];
@@ -330,48 +374,35 @@ function goSub(i){
 }
 goSub(0);
 
+// ── CSV 업로드 ──
 function toggleUpload(){
   const box=document.getElementById('uploadBox');
   box.style.display=box.style.display==='none'?'block':'none';
   document.getElementById('csvMsg').textContent='';
 }
-
 function parseNum(s){return parseInt((s||'0').replace(/,/g,'').trim())||0;}
-
 function applyCSV(){
   const raw=document.getElementById('csvInput').value.trim();
   const msg=document.getElementById('csvMsg');
   if(!raw){msg.style.color='#f85149';msg.textContent='데이터를 입력해주세요.';return;}
   const lines=raw.split('\n').map(l=>l.trim()).filter(Boolean);
   if(lines.length<2){msg.style.color='#f85149';msg.textContent='데이터가 부족합니다.';return;}
-
   const hdrs=lines[0].split(',').map(h=>h.trim());
-  const nameIdx=hdrs.indexOf('CC명');
-  const soIdx=hdrs.indexOf('소속');
+  const nameIdx=hdrs.indexOf('CC명'),soIdx=hdrs.indexOf('소속');
   if(nameIdx<0||soIdx<0){msg.style.color='#f85149';msg.textContent='CC명, 소속 컬럼을 찾을 수 없습니다.';return;}
   const monthCols=hdrs.slice(2);
-
   const newData=[];
   for(let i=1;i<lines.length;i++){
     const cols=[];let cur='',inQ=false;
-    for(const ch of lines[i]){
-      if(ch==='"'){inQ=!inQ;}
-      else if(ch===','&&!inQ){cols.push(cur);cur='';}
-      else cur+=ch;
-    }
+    for(const ch of lines[i]){if(ch==='"'){inQ=!inQ;}else if(ch===','&&!inQ){cols.push(cur);cur='';}else cur+=ch;}
     cols.push(cur);
     if((cols[soIdx]||'').trim()!=='에릭')continue;
     newData.push({n:(cols[nameIdx]||'').trim(),d:monthCols.map((_,mi)=>parseNum(cols[2+mi]))});
   }
-
   if(!newData.length){msg.style.color='#f85149';msg.textContent='소속=에릭인 데이터가 없습니다.';return;}
-
   newData.sort((a,b)=>b.d[b.d.length-1]-a.d[a.d.length-1]);
-
-  LBL.length=0;monthCols.forEach(m=>LBL.push(m.replace('년 ','.')  .replace('년','').replace('월','')));
-
+  LBL.length=0;monthCols.forEach(m=>LBL.push(m.replace('년 ','.').replace('년','').replace('월','')));
   DATA.length=0;newData.forEach(x=>DATA.push(x));
-
   mrow.innerHTML='';
   const lastIdx=LBL.length-1;
   LBL.forEach((m,i)=>{
@@ -382,27 +413,19 @@ function applyCSV(){
     mrow.appendChild(b);
   });
   updateStats(lastIdx);
-
   ['cTotal','c0','c1','c2','cG','cR'].forEach(id=>{const c=Chart.getChart(id);if(c)c.destroy();});
-
+  ['ml0','ml1','ml2'].forEach(id=>{document.getElementById(id).innerHTML='';});
   const tot2=LBL.map((_,i)=>DATA.reduce((a,m)=>a+m.d[i],0));
-  new Chart(document.getElementById('cTotal'),{
-    type:'line',
-    data:{labels:LBL,datasets:[{label:'총 유료 회원수',data:tot2,borderColor:'#58a6ff',backgroundColor:'rgba(88,166,255,0.08)',fill:true,tension:.35,pointRadius:4,pointHoverRadius:6,borderWidth:2.5}]},
-    options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},
-      plugins:{legend:{display:false},tooltip:{backgroundColor:ttBg,borderColor:ttBd,borderWidth:1,titleColor:ttTi,bodyColor:ttBo,callbacks:{label:ctx=>{const v=ctx.parsed.y,pi=ctx.dataIndex,diff=pi>0?v-tot2[pi-1]:null,ds=diff!==null?(diff>=0?' (+':' (')+diff.toLocaleString()+'명)':'';return ` 총 ${v.toLocaleString()}명${ds}`;}}}},
-      scales:{x:{ticks:{color:tickC,font:{size:10}},grid:{color:gridC}},y:{ticks:{color:tickC,font:{size:10},callback:v=>v>=1000?(v/1000).toFixed(1)+'K':v},grid:{color:gridC}}}}
-  });
-  mkLine('c0',DATA.slice(0,10),'right');
-  mkLine('c1',DATA.slice(10,20),'right');
-  mkLine('c2',DATA.slice(20,40),'bottom');
+  new Chart(document.getElementById('cTotal'),{type:'line',data:{labels:LBL,datasets:[{label:'총 유료 회원수',data:tot2,borderColor:'#58a6ff',backgroundColor:'rgba(88,166,255,0.08)',fill:true,tension:.35,pointRadius:4,pointHoverRadius:6,borderWidth:2.5}]},options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},plugins:{legend:{display:false},tooltip:{backgroundColor:ttBg,borderColor:ttBd,borderWidth:1,titleColor:ttTi,bodyColor:ttBo,callbacks:{label:ctx=>{const v=ctx.parsed.y,pi=ctx.dataIndex,diff=pi>0?v-tot2[pi-1]:null,ds=diff!==null?(diff>=0?' (+':' (')+diff.toLocaleString()+'명)':'';return ` 총 ${v.toLocaleString()}명${ds}`;}}}},scales:{x:{ticks:{color:tickC,font:{size:10}},grid:{color:gridC}},y:{ticks:{color:tickC,font:{size:10},callback:v=>v>=1000?(v/1000).toFixed(1)+'K':v},grid:{color:gridC}}}}});
+  mkLineSelectable('c0','ml0',DATA.slice(0,10));
+  mkLineSelectable('c1','ml1',DATA.slice(10,20));
+  mkLineSelectable('c2','ml2',DATA.slice(20,40));
   goSub(0);
-
-  msg.style.color='#3fb950';
-  msg.textContent=`완료! ${newData.length}개 멤버십 로드됨`;
+  msg.style.color='#3fb950';msg.textContent=`완료! ${newData.length}개 멤버십 로드됨`;
   document.getElementById('uploadBox').style.display='none';
 }
 
+// ── 메인 탭 전환 ──
 const MPANELS=['mp0','mp1','mp2','mp3','mp4'].map(id=>document.getElementById(id));
 const MTABS=document.querySelectorAll('#maintabs .mtab');
 function goMain(i){
