@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>에릭 멤버십 대시보드</title>
+</head>
+<body>
+<h2 class="sr-only">에릭 소속 멤버십 유료 회원수 월별 추이 대시보드</h2>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
+:root{
+  --color-text-primary:#1f2328;
+  --color-text-secondary:#656d76;
+  --color-background-primary:#ffffff;
+  --color-background-secondary:#f6f8fa;
+  --color-border-secondary:#d0d7de;
+  --color-border-tertiary:#d0d7de;
+  --border-radius-md:6px;
+  --border-radius-lg:8px;
+}
+@media(prefers-color-scheme:dark){
+  :root{
+    --color-text-primary:#e6edf3;
+    --color-text-secondary:#8b949e;
+    --color-background-primary:#0d1117;
+    --color-background-secondary:#161b22;
+    --color-border-secondary:#30363d;
+    --color-border-tertiary:#21262d;
+  }
+  body{background:#0d1117}
+}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:var(--color-text-primary);padding:16px}
+h1{font-size:16px;font-weight:500;margin-bottom:10px}
+.mrow{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:14px}
+.mbtn{padding:4px 10px;border:0.5px solid var(--color-border-secondary);background:var(--color-background-primary);color:var(--color-text-secondary);border-radius:20px;cursor:pointer;font-size:11px;white-space:nowrap}
+.mbtn.on{background:#1f6feb;border-color:#1f6feb;color:#fff;font-weight:500}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:16px}
+.sc{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:10px 13px}
+.sl{font-size:11px;color:var(--color-text-secondary);margin-bottom:3px}
+.sv{font-size:15px;font-weight:500}
+.sv.up{color:#3fb950}.sv.down{color:#f85149}
+.maintabs{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
+.mtab{padding:6px 13px;border:0.5px solid var(--color-border-secondary);background:var(--color-background-primary);color:var(--color-text-secondary);border-radius:var(--border-radius-md);cursor:pointer;font-size:12px}
+.mtab.on{background:#1f6feb;border-color:#1f6feb;color:#fff;font-weight:500}
+.subtabs{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
+.stab{padding:5px 11px;border:0.5px solid var(--color-border-secondary);background:var(--color-background-primary);color:var(--color-text-secondary);border-radius:var(--border-radius-md);cursor:pointer;font-size:11px}
+.stab.on{background:#1f6feb;border-color:#1f6feb;color:#fff;font-weight:500}
+.panel{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:16px 18px}
+.panel.hide{display:none}
+.pt{font-size:13px;font-weight:500;margin-bottom:2px}
+.pd{font-size:11px;color:var(--color-text-secondary);margin-bottom:12px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.blabel{font-size:12px;font-weight:500;margin-bottom:8px}
+.blabel.g{color:#3fb950}.blabel.r{color:#f85149}
+@media(max-width:580px){.grid2{grid-template-columns:1fr}}
+
+/* 멤버십 태그 리스트 */
+.mlist{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px;padding-top:14px;border-top:0.5px solid var(--color-border-tertiary)}
+.mlist-hint{width:100%;font-size:11px;color:var(--color-text-secondary);margin-bottom:2px}
+.mtag{
+  display:inline-flex;align-items:center;gap:5px;
+  padding:4px 11px;border-radius:20px;cursor:pointer;font-size:11px;font-weight:500;
+  border:1.5px solid var(--color-border-secondary);
+  background:var(--color-background-secondary);
+  color:var(--color-text-secondary);
+  transition:opacity .15s, background .15s, color .15s;
+}
+.mtag .dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.mtag.active{color:#fff !important;border-color:transparent}
+.mtag.dim{opacity:.28}
+</style>
+
+<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+  <h1 style="margin:0">에릭 멤버십 유료 회원수 추이</h1>
+  <button onclick="toggleUpload()" style="font-size:12px;font-weight:500;padding:7px 16px;border:none;border-radius:var(--border-radius-md);background:#1f6feb;color:#fff;cursor:pointer">+ 데이터 업데이트</button>
+</div>
+
+<div id="uploadBox" style="display:none;background:var(--color-background-secondary);border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-lg);padding:14px;margin-bottom:14px">
+  <div style="font-size:12px;font-weight:500;margin-bottom:6px">CSV 데이터 붙여넣기</div>
+  <div style="font-size:11px;color:var(--color-text-secondary);margin-bottom:10px">첫 행은 헤더(CC명,소속,25년 1월,…)여야 하며, 소속이 <strong>에릭</strong>인 행만 자동 필터링됩니다.</div>
+  <textarea id="csvInput" rows="8" style="width:100%;font-size:11px;font-family:monospace;padding:8px;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);background:var(--color-background-primary);color:var(--color-text-primary);resize:vertical" placeholder="CC명,소속,25년 1월,25년 2월,..."></textarea>
+  <div style="display:flex;gap:8px;margin-top:10px;align-items:center">
+    <button class="mtab on" onclick="applyCSV()" style="font-size:11px;padding:5px 14px">적용하기</button>
+    <button class="mtab" onclick="toggleUpload()" style="font-size:11px;padding:5px 14px">취소</button>
+    <span id="csvMsg" style="font-size:11px;color:var(--color-text-secondary)"></span>
+  </div>
+</div>
+
+<div class="mrow" id="mrow"></div>
+<div class="stats" id="st"></div>
+
+<div class="maintabs" id="maintabs">
+  <button class="mtab on" onclick="goMain(0)">전체 추이</button>
+  <button class="mtab" onclick="goMain(1)">상위 10개</button>
+  <button class="mtab" onclick="goMain(2)">중위 10개</button>
+  <button class="mtab" onclick="goMain(3)">하위 20개</button>
+  <button class="mtab" onclick="goMain(4)">증감 분석</button>
+</div>
+
+<div class="panel" id="mp0">
+  <div class="pt">전체 유료 회원수 변화 추이</div>
+  <div class="pd">에릭 소속 전체 멤버십 합산 · 월별 총 유료 회원수</div>
+  <div style="position:relative;height:430px"><canvas id="cTotal"></canvas></div>
+</div>
+
+<div class="panel hide" id="mp1">
+  <div class="pt">상위 멤버십 TOP 10</div>
+  <div class="pd">26년 3월 기준 1~10위</div>
+  <div style="position:relative;height:380px"><canvas id="c0"></canvas></div>
+  <div class="mlist" id="ml0"></div>
+</div>
+
+<div class="panel hide" id="mp2">
+  <div class="pt">중위 멤버십 11~20위</div>
+  <div class="pd">26년 3월 기준 11~20위</div>
+  <div style="position:relative;height:380px"><canvas id="c1"></canvas></div>
+  <div class="mlist" id="ml1"></div>
+</div>
+
+<div class="panel hide" id="mp3">
+  <div class="pt">하위 멤버십 21~40위</div>
+  <div class="pd">26년 3월 기준 21위 이하 전체</div>
+  <div style="position:relative;height:380px"><canvas id="c2"></canvas></div>
+  <div class="mlist" id="ml2"></div>
+</div>
+
+<div class="panel hide" id="mp4">
+  <div class="pt">증감 분석</div>
+  <div class="pd">기간 기준 순증가 / 순하락 TOP 10</div>
+  <div class="subtabs" id="subtabs">
+    <button class="stab on" onclick="goSub(0)">최근 1개월</button>
+    <button class="stab" onclick="goSub(1)">최근 3개월</button>
+    <button class="stab" onclick="goSub(2)">최근 6개월</button>
+    <button class="stab" onclick="goSub(3)">최근 1년</button>
+  </div>
+  <div id="pLabel" style="font-size:11px;color:var(--color-text-secondary);margin-bottom:12px"></div>
+  <div class="grid2">
+    <div><div class="blabel g">순증가 TOP 10</div><div style="position:relative;height:370px"><canvas id="cG"></canvas></div></div>
+    <div><div class="blabel r">순하락 TOP 10</div><div style="position:relative;height:370px"><canvas id="cR"></canvas></div></div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+const LBL=['25.01','25.02','25.03','25.04','25.05','25.06','25.07','25.08','25.09','25.10','25.11','25.12','26.01','26.02','26.03'];
+const CLR=['#58a6ff','#ff7b72','#3fb950','#d29922','#bc8cff','#ff9f43','#20c997','#63e6be','#f783ac','#a9e34b','#4fc3f7','#ef5350','#66bb6a','#ffd54f','#ba68c8','#ff8a65','#26c6da','#d4e157','#ec407a','#78909c'];
+const DATA=[
+  {n:'라오어',d:[0,0,0,0,4162,6140,6031,5964,5906,6340,6272,6857,9479,9284,9784]},
+  {n:'올랜도킴',d:[0,0,0,0,0,0,8311,10186,9613,9076,9406,9523,9232,8801,8492]},
+  {n:'세상학개론',d:[0,0,0,0,0,0,2397,4324,5572,7834,8576,8472,8418,8312,8202]},
+  {n:'재테크농부',d:[0,0,0,0,0,511,2067,2057,2052,2093,2134,2382,2576,2662,2667]},
+  {n:'이권희 대표',d:[0,0,0,0,0,0,0,0,0,0,0,0,0,0,1903]},
+  {n:'에디 Eddie',d:[0,0,0,0,0,0,0,0,0,0,0,0,1272,1984,1716]},
+  {n:'팀 퍼즈 회의실',d:[0,0,0,0,0,0,0,0,0,0,0,0,1733,1597,1415]},
+  {n:'강환국 작가',d:[3039,2695,2230,1900,1784,1663,1650,1623,1580,1924,1815,1751,1425,1400,1334]},
+  {n:'테크피드',d:[967,1036,954,886,888,1245,1253,1112,1087,1120,1068,1170,1130,1084,1054]},
+  {n:'고래돈공부',d:[1786,1675,1503,1320,1343,1302,1281,1302,1349,1320,1277,1230,1169,1126,1046]},
+  {n:'쉽알남',d:[0,0,0,0,0,0,0,0,0,0,0,0,0,365,1000]},
+  {n:'세계단일화폐X',d:[0,0,0,0,0,0,0,0,0,0,0,0,709,957,897]},
+  {n:'815랩',d:[0,0,0,0,0,1870,2016,1417,1083,1031,984,888,873,851,822]},
+  {n:'타임레버리지',d:[0,0,1160,1132,1112,1141,1133,1292,1284,1265,1209,1138,1092,1047,786]},
+  {n:'크리투스',d:[330,459,432,511,461,468,488,530,605,610,589,558,582,675,724]},
+  {n:'차트보는서울대생',d:[0,0,0,0,0,0,0,0,0,0,0,0,0,0,720]},
+  {n:'신박사 실전동행',d:[0,0,0,0,63,441,534,556,644,642,655,664,672,646,652]},
+  {n:'오은환 선생님',d:[699,664,646,561,527,767,709,655,627,431,710,676,655,632,603]},
+  {n:'비슐랭',d:[0,0,0,224,576,514,481,446,430,1123,717,667,672,627,598]},
+  {n:'스크루지X리치플랜',d:[0,0,0,0,0,0,0,0,0,0,0,0,0,0,425]},
+  {n:'비트티비(Crypto)',d:[382,403,420,378,369,356,399,391,379,396,376,354,302,284,268]},
+  {n:'하창봉 대표',d:[0,0,0,0,0,0,0,0,0,134,268,263,263,263,263]},
+  {n:'도닦는투자',d:[0,0,0,0,0,0,0,0,0,81,314,290,262,246,227]},
+  {n:'신박사',d:[240,239,240,237,242,242,240,238,240,233,228,226,229,219,208]},
+  {n:'아세안패스',d:[0,0,0,0,0,143,131,208,195,195,255,232,225,169,154]},
+  {n:'부아c',d:[306,301,300,301,301,301,300,210,255,252,250,250,250,101,101]},
+  {n:'비트슈아',d:[245,243,221,207,214,212,215,214,203,193,181,135,116,102,97]},
+  {n:'킬리만 학파',d:[188,185,173,160,159,154,153,156,152,144,138,135,117,103,90]},
+  {n:'세력_Sepower',d:[0,0,0,0,114,107,121,117,109,92,79,70,73,75,80]},
+  {n:'머니바게트',d:[0,0,0,0,0,0,0,0,0,0,0,0,0,0,75]},
+  {n:'비트티비bittv',d:[52,57,68,70,69,69,69,67,67,67,67,69,71,72,71]},
+  {n:'백불남자',d:[224,176,158,148,149,135,108,94,90,87,85,75,70,70,70]},
+  {n:'조세민 감독',d:[20,18,18,21,21,17,17,21,24,23,22,21,19,19,19]},
+  {n:'숨투자',d:[0,0,0,0,0,2,22,28,23,22,24,24,17,11,13]},
+  {n:'부자아빠_',d:[0,0,0,0,0,0,0,0,0,0,0,0,0,0,8]},
+  {n:'새벽하늘 김태훈',d:[32,28,26,19,12,14,14,13,11,10,10,9,8,6,5]},
+  {n:'육아메이트 미오_클래스',d:[95,94,90,88,38,26,22,20,18,16,14,14,10,4,3]},
+  {n:'홍익 이주현 대표',d:[540,787,785,86,422,419,420,0,1,1,1,1,0,0,0]},
+  {n:'김새해 작가',d:[119,91,56,40,35,30,23,20,18,15,14,13,0,0,0]},
+  {n:'육아메이트 미오',d:[20,20,20,20,0,0,0,0,0,0,0,0,0,0,0]},
+];
+
+const isDark=matchMedia('(prefers-color-scheme:dark)').matches;
+const gridC=isDark?'rgba(255,255,255,.07)':'rgba(0,0,0,.06)';
+const tickC=isDark?'#8b949e':'#888';
+const ttBg=isDark?'#1c2128':'#fff';
+const ttBd=isDark?'#30363d':'#ddd';
+const ttTi=isDark?'#e6edf3':'#111';
+const ttBo=isDark?'#8b949e':'#555';
+
+// ── 월 선택 버튼 ──
+const mrow=document.getElementById('mrow');
+LBL.forEach((m,i)=>{
+  const b=document.createElement('button');
+  b.className='mbtn'+(i===14?' on':'');
+  b.textContent=m;
+  b.onclick=()=>{mrow.querySelectorAll('.mbtn').forEach(x=>x.classList.remove('on'));b.classList.add('on');updateStats(i);};
+  mrow.appendChild(b);
+});
+
+function updateStats(mi){
+  const tot=DATA.reduce((a,m)=>a+m.d[mi],0);
+  const prev=mi>0?DATA.reduce((a,m)=>a+m.d[mi-1],0):null;
+  const mom=prev!==null?tot-prev:null;
+  const momP=prev?((mom/prev)*100).toFixed(1):null;
+  const active=DATA.filter(m=>m.d[mi]>0).length;
+  const ch=mi>0?DATA.map(m=>({n:m.n,ch:m.d[mi]-m.d[mi-1]})).filter(x=>x.ch!==0):[];
+  const gn=ch.length?[...ch].sort((a,b)=>b.ch-a.ch)[0]:null;
+  const ls=ch.length?[...ch].sort((a,b)=>a.ch-b.ch)[0]:null;
+  document.getElementById('st').innerHTML=[
+    {l:'총 유료 회원수',v:tot.toLocaleString()+'명',c:''},
+    {l:'전월 대비 변화',v:mom!==null?(mom>=0?'+':'')+mom.toLocaleString()+'명 ('+momP+'%)':'-',c:mom!==null?(mom>=0?'up':'down'):''},
+    {l:'활성 멤버십 수',v:active+'개',c:''},
+    {l:'MoM 최대 증가',v:gn&&gn.ch>0?gn.n+' +'+gn.ch.toLocaleString():'-',c:gn&&gn.ch>0?'up':''},
+    {l:'MoM 최대 감소',v:ls&&ls.ch<0?ls.n+' '+ls.ch.toLocaleString():'-',c:ls&&ls.ch<0?'down':''},
+  ].map(s=>`<div class="sc"><div class="sl">${s.l}</div><div class="sv ${s.c}">${s.v}</div></div>`).join('');
+}
+updateStats(14);
+
+// ── 전체 합산 추이 ──
+const totalByMonth=LBL.map((_,i)=>DATA.reduce((a,m)=>a+m.d[i],0));
+new Chart(document.getElementById('cTotal'),{
+  type:'line',
+  data:{labels:LBL,datasets:[{label:'총 유료 회원수',data:totalByMonth,borderColor:'#58a6ff',backgroundColor:'rgba(88,166,255,0.08)',fill:true,tension:.35,pointRadius:4,pointHoverRadius:6,borderWidth:2.5}]},
+  options:{
+    responsive:true,maintainAspectRatio:false,
+    interaction:{mode:'index',intersect:false},
+    plugins:{
+      legend:{display:false},
+      tooltip:{backgroundColor:ttBg,borderColor:ttBd,borderWidth:1,titleColor:ttTi,bodyColor:ttBo,
+        callbacks:{label:ctx=>{const v=ctx.parsed.y,pi=ctx.dataIndex,diff=pi>0?v-totalByMonth[pi-1]:null,ds=diff!==null?(diff>=0?' (+':' (')+diff.toLocaleString()+'명)':'';return ` 총 ${v.toLocaleString()}명${ds}`;}}}
+    },
+    scales:{
+      x:{ticks:{color:tickC,font:{size:10}},grid:{color:gridC}},
+      y:{ticks:{color:tickC,font:{size:10},callback:v=>v>=1000?(v/1000).toFixed(1)+'K':v},grid:{color:gridC}}
+    }
+  }
+});
+
+// ── 클릭 선택형 라인 차트 ──
+function mkLineSelectable(canvasId, listId, arr) {
+  let selectedIdx = -1;
+
+  const chart = new Chart(document.getElementById(canvasId), {
+    type: 'line',
+    data: {
+      labels: LBL,
+      datasets: arr.map((m, i) => ({
+        label: m.n,
+        data: m.d,
+        borderColor: CLR[i % CLR.length],
+        backgroundColor: 'transparent',
+        tension: .3,
+        pointRadius: 2.5,
+        pointHoverRadius: 5,
+        borderWidth: 2,
+      }))
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      interaction: { mode: 'index', intersect: false },
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          backgroundColor: ttBg, borderColor: ttBd, borderWidth: 1, titleColor: ttTi, bodyColor: ttBo,
+          filter: item => selectedIdx < 0 || item.datasetIndex === selectedIdx,
+          callbacks: { label: ctx => ` ${ctx.dataset.label}: ${ctx.parsed.y.toLocaleString()}명` }
+        }
+      },
+      scales: {
+        x: { ticks: { color: tickC, font: { size: 10 } }, grid: { color: gridC } },
+        y: { beginAtZero: true, ticks: { color: tickC, font: { size: 10 }, callback: v => v >= 1000 ? (v/1000).toFixed(1)+'K' : v }, grid: { color: gridC } }
+      }
+    }
+  });
+
+  // 태그 리스트
+  const listEl = document.getElementById(listId);
+  listEl.innerHTML = '<div class="mlist-hint">멤버십을 클릭하면 해당 그래프만 강조 · 다시 클릭하면 전체 보기</div>';
+
+  // 전체보기 버튼
+  const allTag = document.createElement('button');
+  allTag.className = 'mtag active';
+  allTag.style.background = '#1f6feb';
+  allTag.style.borderColor = '#1f6feb';
+  allTag.innerHTML = '전체보기';
+  allTag.onclick = () => { selectedIdx = -1; applyStyles(); };
+  listEl.appendChild(allTag);
+
+  const tags = arr.map((m, i) => {
+    const tag = document.createElement('button');
+    tag.className = 'mtag';
+    tag.innerHTML = `<span class="dot" style="background:${CLR[i%CLR.length]}"></span>${m.n}`;
+    tag.onclick = () => select(i);
+    listEl.appendChild(tag);
+    return tag;
+  });
+
+  function applyStyles() {
+    // 전체보기 버튼 상태
+    if (selectedIdx < 0) {
+      allTag.classList.add('active'); allTag.style.background='#1f6feb'; allTag.style.borderColor='#1f6feb';
+    } else {
+      allTag.classList.remove('active'); allTag.style.background=''; allTag.style.borderColor='';
+    }
+    chart.data.datasets.forEach((ds, i) => {
+      const color = CLR[i % CLR.length];
+      if (selectedIdx < 0) {
+        ds.borderWidth = 2; ds.pointRadius = 2.5;
+        ds.borderColor = color; ds.backgroundColor = 'transparent';
+        tags[i].classList.remove('active','dim');
+        tags[i].style.background = ''; tags[i].style.borderColor = '';
+      } else if (i === selectedIdx) {
+        ds.borderWidth = 3.5; ds.pointRadius = 4;
+        ds.borderColor = color; ds.backgroundColor = color + '18';
+        tags[i].classList.add('active'); tags[i].classList.remove('dim');
+        tags[i].style.background = color; tags[i].style.borderColor = color;
+      } else {
+        ds.borderWidth = 1; ds.pointRadius = 0;
+        ds.borderColor = color + '20'; ds.backgroundColor = 'transparent';
+        tags[i].classList.add('dim'); tags[i].classList.remove('active');
+        tags[i].style.background = ''; tags[i].style.borderColor = '';
+      }
+    });
+    chart.update('none');
+  }
+
+  function select(i) {
+    selectedIdx = (selectedIdx === i) ? -1 : i;
+    applyStyles();
+  }
+
+  applyStyles();
+}
+
+mkLineSelectable('c0','ml0',DATA.slice(0,10));
+mkLineSelectable('c1','ml1',DATA.slice(10,20));
+mkLineSelectable('c2','ml2',DATA.slice(20,40));
+
+// ── 증감 분석 ──
+const PERIODS=[
+  {label:'26.02 → 26.03',from:13,to:14},
+  {label:'25.12 → 26.03',from:11,to:14},
+  {label:'25.09 → 26.03',from:8,to:14},
+  {label:'25.03 → 26.03',from:2,to:14},
+];
+function mkBar(id,items,color){
+  const ex=Chart.getChart(id);if(ex)ex.destroy();
+  new Chart(document.getElementById(id),{
+    type:'bar',
+    data:{labels:items.map(x=>x.n),datasets:[{data:items.map(x=>Math.abs(x.ch)),backgroundColor:color+'bb',borderColor:color,borderWidth:1,borderRadius:3}]},
+    options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false},tooltip:{backgroundColor:ttBg,borderColor:ttBd,borderWidth:1,titleColor:ttTi,bodyColor:ttBo,callbacks:{label:ctx=>{const v=items[ctx.dataIndex].ch;return ` ${v>=0?'+':''}${v.toLocaleString()}명`;}}}},
+      scales:{x:{ticks:{color:tickC,font:{size:10}},grid:{color:gridC},title:{display:true,text:'회원수 변화 (명)',color:tickC,font:{size:10}}},y:{ticks:{color:tickC,font:{size:10}},grid:{color:gridC}}}}
+  });
+}
+function goSub(i){
+  document.querySelectorAll('#subtabs .stab').forEach((t,j)=>t.classList.toggle('on',i===j));
+  const p=PERIODS[i];
+  document.getElementById('pLabel').textContent=`기간: ${p.label}`;
+  const diff=DATA.map(m=>({n:m.n,ch:m.d[p.to]-m.d[p.from]}));
+  mkBar('cG',[...diff].filter(x=>x.ch>0).sort((a,b)=>b.ch-a.ch).slice(0,10),'#3fb950');
+  mkBar('cR',[...diff].filter(x=>x.ch<0).sort((a,b)=>a.ch-b.ch).slice(0,10),'#f85149');
+}
+goSub(0);
+
+// ── CSV 업로드 ──
+function toggleUpload(){
+  const box=document.getElementById('uploadBox');
+  box.style.display=box.style.display==='none'?'block':'none';
+  document.getElementById('csvMsg').textContent='';
+}
+function parseNum(s){return parseInt((s||'0').replace(/,/g,'').trim())||0;}
+function applyCSV(){
+  const raw=document.getElementById('csvInput').value.trim();
+  const msg=document.getElementById('csvMsg');
+  if(!raw){msg.style.color='#f85149';msg.textContent='데이터를 입력해주세요.';return;}
+  const lines=raw.split('\n').map(l=>l.trim()).filter(Boolean);
+  if(lines.length<2){msg.style.color='#f85149';msg.textContent='데이터가 부족합니다.';return;}
+  const hdrs=lines[0].split(',').map(h=>h.trim());
+  const nameIdx=hdrs.indexOf('CC명'),soIdx=hdrs.indexOf('소속');
+  if(nameIdx<0||soIdx<0){msg.style.color='#f85149';msg.textContent='CC명, 소속 컬럼을 찾을 수 없습니다.';return;}
+  const monthCols=hdrs.slice(2);
+  const newData=[];
+  for(let i=1;i<lines.length;i++){
+    const cols=[];let cur='',inQ=false;
+    for(const ch of lines[i]){if(ch==='"'){inQ=!inQ;}else if(ch===','&&!inQ){cols.push(cur);cur='';}else cur+=ch;}
+    cols.push(cur);
+    if((cols[soIdx]||'').trim()!=='에릭')continue;
+    newData.push({n:(cols[nameIdx]||'').trim(),d:monthCols.map((_,mi)=>parseNum(cols[2+mi]))});
+  }
+  if(!newData.length){msg.style.color='#f85149';msg.textContent='소속=에릭인 데이터가 없습니다.';return;}
+  newData.sort((a,b)=>b.d[b.d.length-1]-a.d[a.d.length-1]);
+  LBL.length=0;monthCols.forEach(m=>LBL.push(m.replace('년 ','.').replace('년','').replace('월','')));
+  DATA.length=0;newData.forEach(x=>DATA.push(x));
+  mrow.innerHTML='';
+  const lastIdx=LBL.length-1;
+  LBL.forEach((m,i)=>{
+    const b=document.createElement('button');
+    b.className='mbtn'+(i===lastIdx?' on':'');
+    b.textContent=m;
+    b.onclick=()=>{mrow.querySelectorAll('.mbtn').forEach(x=>x.classList.remove('on'));b.classList.add('on');updateStats(i);};
+    mrow.appendChild(b);
+  });
+  updateStats(lastIdx);
+  ['cTotal','c0','c1','c2','cG','cR'].forEach(id=>{const c=Chart.getChart(id);if(c)c.destroy();});
+  ['ml0','ml1','ml2'].forEach(id=>{document.getElementById(id).innerHTML='';});
+  const tot2=LBL.map((_,i)=>DATA.reduce((a,m)=>a+m.d[i],0));
+  new Chart(document.getElementById('cTotal'),{type:'line',data:{labels:LBL,datasets:[{label:'총 유료 회원수',data:tot2,borderColor:'#58a6ff',backgroundColor:'rgba(88,166,255,0.08)',fill:true,tension:.35,pointRadius:4,pointHoverRadius:6,borderWidth:2.5}]},options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},plugins:{legend:{display:false},tooltip:{backgroundColor:ttBg,borderColor:ttBd,borderWidth:1,titleColor:ttTi,bodyColor:ttBo,callbacks:{label:ctx=>{const v=ctx.parsed.y,pi=ctx.dataIndex,diff=pi>0?v-tot2[pi-1]:null,ds=diff!==null?(diff>=0?' (+':' (')+diff.toLocaleString()+'명)':'';return ` 총 ${v.toLocaleString()}명${ds}`;}}}},scales:{x:{ticks:{color:tickC,font:{size:10}},grid:{color:gridC}},y:{ticks:{color:tickC,font:{size:10},callback:v=>v>=1000?(v/1000).toFixed(1)+'K':v},grid:{color:gridC}}}}});
+  mkLineSelectable('c0','ml0',DATA.slice(0,10));
+  mkLineSelectable('c1','ml1',DATA.slice(10,20));
+  mkLineSelectable('c2','ml2',DATA.slice(20,40));
+  goSub(0);
+  msg.style.color='#3fb950';msg.textContent=`완료! ${newData.length}개 멤버십 로드됨`;
+  document.getElementById('uploadBox').style.display='none';
+}
+
+// ── 메인 탭 전환 ──
+const MPANELS=['mp0','mp1','mp2','mp3','mp4'].map(id=>document.getElementById(id));
+const MTABS=document.querySelectorAll('#maintabs .mtab');
+function goMain(i){
+  MTABS.forEach((t,j)=>t.classList.toggle('on',i===j));
+  MPANELS.forEach((p,j)=>p.classList.toggle('hide',i!==j));
+}
+</script>
+</body>
+</html>
